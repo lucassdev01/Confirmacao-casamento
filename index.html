@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Confirmação de Casamento - Sivoneide & Claudio</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@300;400&display=swap" rel="stylesheet">
+
+<style>
+:root {
+    --primary-color: #8b2d3a;
+    --text-color: #333;
+    --bg-color: #fffafb;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Montserrat', sans-serif;
+    background-color: var(--bg-color);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    color: var(--text-color);
+}
+
+.container {
+    background: white;
+    max-width: 500px;
+    width: 90%;
+    padding: 40px;
+    border-radius: 10px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid #eee;
+}
+
+h1 {
+    font-family: 'Great Vibes', cursive;
+    font-size: 3.2rem;
+    margin-bottom: 10px;
+    color: var(--primary-color);
+}
+
+h2 {
+    font-weight: 300;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-size: 1rem;
+    margin-bottom: 30px;
+}
+
+.info {
+    margin-bottom: 30px;
+    line-height: 1.6;
+    font-size: 0.9rem;
+}
+
+.info b {
+    display: block;
+    font-size: 1.1rem;
+    color: var(--primary-color);
+    margin-top: 5px;
+}
+
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    text-align: left;
+}
+
+label {
+    font-size: 0.75rem;
+    font-weight: bold;
+    text-transform: uppercase;
+}
+
+input {
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.9rem;
+}
+
+.actions{
+    display:flex;
+    gap:12px;
+    margin-top:10px;
+}
+
+button{
+    flex:1;
+    padding:15px;
+    border:none;
+    border-radius:5px;
+    cursor:pointer;
+    font-weight:bold;
+    text-transform:uppercase;
+    letter-spacing:1px;
+    transition:background .3s;
+}
+
+button:disabled{
+    opacity:.6;
+    cursor:not-allowed;
+}
+
+.btn-confirm{
+    background-color: var(--primary-color);
+    color:#fff;
+}
+
+.btn-confirm:hover{ background-color:#6d232e; }
+
+.btn-decline{
+    background:#e0e0e0;
+    color:#333;
+}
+
+.btn-decline:hover{ background:#d3d3d3; }
+
+.footer {
+    margin-top: 30px;
+    font-size: 0.75rem;
+    color: #888;
+    text-align: center;
+}
+
+.success {
+    margin-top: 15px;
+    font-size: 0.85rem;
+    color: #2e7d32;
+    display: none;
+    text-align:center;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Sivoneide & Claudio</h1>
+    <h2>Confirmação de Presença</h2>
+
+    <div class="info">
+        Esperamos por você no dia
+        <b>28 de Fevereiro de 2026</b>
+        às 11:00 horas no
+        <b>Boa Vista Eventos</b>
+    </div>
+
+    <form id="rsvp-form">
+
+        <label for="name">Nome completo</label>
+        <input type="text" id="name"  required>
+
+        <div class="actions">
+            <button type="submit" class="btn-confirm" id="btnSim">
+                Confirmar presença
+            </button>
+            <button type="button" id="btnNao" class="btn-decline">
+                Não poderei ir
+            </button>
+        </div>
+
+        <div class="success" id="successMsg">
+            Obrigado! Sua resposta foi registrada com sucesso.
+        </div>
+
+    </form>
+
+    <div class="footer">
+        Rua Ortêncio Ribeiro da Cruz, 330<br>
+        Jardim Dora, Suzano - SP
+    </div>
+</div>
+
+<script>
+const SHEETS_URL = 'https://script.google.com/macros/s/AKfycby8AdkKcp4Jx3rFfA-5cV3D0VFT62kexeejN1eDmMS05BvVAadDmvfkGu4Ms4lDZFpkVw/exec';
+
+const form = document.getElementById('rsvp-form');
+const btnNao = document.getElementById('btnNao');
+const btnSim = document.getElementById('btnSim');
+const successMsg = document.getElementById('successMsg');
+
+const STORAGE_KEY = 'rsvp_sivoneide_claudio_2026';
+
+function bloquearFormulario(msg){
+    successMsg.style.display = 'block';
+    successMsg.innerText = msg;
+    btnNao.disabled = true;
+    btnSim.disabled = true;
+}
+
+if(localStorage.getItem(STORAGE_KEY)){
+    bloquearFormulario('Sua resposta já foi registrada. Obrigado!');
+}
+
+async function enviarResposta(status){
+
+    const nome = document.getElementById('name').value.trim();
+
+    if(!nome){
+        alert('Informe seu nome.');
+        return;
+    }
+
+    const confirma = confirm(
+        'Confirma enviar sua resposta como:\n\n' +
+        status + ' ?'
+    );
+
+    if(!confirma) return;
+
+    try{
+
+        btnNao.disabled = true;
+        btnSim.disabled = true;
+
+        await fetch(SHEETS_URL, {
+            method: 'POST',
+            body: JSON.stringify({
+                nome: nome,
+                status: status
+            })
+        });
+
+        localStorage.setItem(STORAGE_KEY, '1');
+        bloquearFormulario('Obrigado! Sua resposta foi registrada com sucesso.');
+
+        form.reset();
+
+    }catch(e){
+
+        btnNao.disabled = false;
+        btnSim.disabled = false;
+        alert('Erro ao enviar sua resposta. Tente novamente.');
+
+    }
+}
+
+form.addEventListener('submit', function(e){
+    e.preventDefault();
+    enviarResposta('Confirmado');
+});
+
+btnNao.addEventListener('click', function(){
+    enviarResposta('Não irá comparecer');
+});
+</script>
+
+</body>
+</html>
